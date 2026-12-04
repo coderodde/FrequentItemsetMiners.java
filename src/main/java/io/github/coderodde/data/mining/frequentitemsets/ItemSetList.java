@@ -1,0 +1,43 @@
+package io.github.coderodde.data.mining.frequentitemsets;
+
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Objects;
+
+/**
+ * 
+ */
+public final class ItemSetList<I> implements Iterable<ItemSet<I>>{
+    
+    private final List<ItemSet<I>> itemsets;
+    
+    public ItemSetList() {
+        itemsets = new ArrayList<>();
+    }
+    
+    public ItemSetList(int capacity) {
+        itemsets = new ArrayList<>(capacity);
+    }
+    
+    public void addItemSet(ItemSet<I> itemSet) {
+        itemsets.add(Objects.requireNonNull(itemSet));
+    }
+    
+    public void addItemSetList(ItemSetList<I> itemSetList) {
+        itemsets.addAll(itemSetList.itemsets);
+    }
+    
+    public boolean isEmpty() {
+        return itemsets.isEmpty();
+    }
+    
+    public int size() {
+        return itemsets.size();
+    }
+
+    @Override
+    public Iterator<ItemSet<I>> iterator() {
+        return itemsets.iterator();
+    }
+}
