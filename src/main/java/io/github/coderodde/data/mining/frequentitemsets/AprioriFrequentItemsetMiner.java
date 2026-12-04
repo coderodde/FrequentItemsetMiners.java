@@ -106,6 +106,7 @@ public final class AprioriFrequentItemsetMiner<I>
         
         for (ItemSet<I> itemset : itemsetList) {
             List<I> l = new ArrayList<>(itemset.size());
+            itemset.forEach(l::add);
             Collections.sort(l, ITEM_COMPARATOR);
             list.add(l);
         }
@@ -187,7 +188,7 @@ public final class AprioriFrequentItemsetMiner<I>
         for (ItemSet<I> itemset : candidates) {
             if (supportCountMap.containsKey(itemset)) {
                 int supportCount = supportCountMap.get(itemset);
-                double support   = 10.0 * supportCount / databaseSize;
+                double support   = (double) supportCount / databaseSize;
                 
                 if (support >= minimumSupport.value()) {
                     result.addItemSet(itemset);

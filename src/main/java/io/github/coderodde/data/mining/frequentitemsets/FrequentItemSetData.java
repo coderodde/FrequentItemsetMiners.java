@@ -54,4 +54,26 @@ public final class FrequentItemSetData<I> {
     public double getSupport(Set<I> itemset) {
         return 1.0 * supportCountMap.get(itemset) / transactionCount;
     }
+    
+    @Override
+    public String toString() {
+        StringBuilder sb = new StringBuilder();
+        
+        sb.append("Transactions: ")
+          .append(transactionCount)
+          .append('\n');
+        
+        sb.append("Minimum support: ")
+          .append(minimumSupport.value())
+          .append('\n');
+        
+        for (ItemSet<I> itemset : itemsets) {
+            sb.append(itemset)
+              .append(", support count:")
+              .append(supportCountMap.get(itemset))
+              .append('\n');
+        }
+        
+        return sb.toString();
+    }
 }
