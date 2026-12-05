@@ -40,4 +40,22 @@ public final class ItemSetList<I> implements Iterable<ItemSet<I>>{
     public Iterator<ItemSet<I>> iterator() {
         return itemsets.iterator();
     }
+    
+    @Override
+    public boolean equals(Object o) {
+        if (o == this) {
+            return true;
+        }
+        
+        if (!(o instanceof ItemSetList<?> other)) {
+            return false;
+        }
+        
+        return itemsets.equals(other.itemsets);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(itemsets);
+    }
 }

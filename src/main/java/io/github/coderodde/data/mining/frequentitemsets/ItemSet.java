@@ -1,14 +1,15 @@
 package io.github.coderodde.data.mining.frequentitemsets;
 
+import java.util.AbstractSet;
 import java.util.HashSet;
 import java.util.Iterator;
-import java.util.Objects;
 import java.util.Set;
 
 /**
  *
  */
-public final class ItemSet<I> implements Iterable<I> {
+public final class ItemSet<I> extends AbstractSet<I>
+                              implements Iterable<I> {
     
     private final Set<I> set;
     
@@ -22,8 +23,9 @@ public final class ItemSet<I> implements Iterable<I> {
         add(initialValue);
     }
 
-    public void add(I item) {
+    public boolean add(I item) {
         set.add(item);
+        return true;
     }
     
     public int size() {
@@ -32,7 +34,7 @@ public final class ItemSet<I> implements Iterable<I> {
     
     @Override
     public String toString() {
-        return set.toString();
+        return set.toString().replace('[', '{').replace(']', '}');
     }
     
     @Override

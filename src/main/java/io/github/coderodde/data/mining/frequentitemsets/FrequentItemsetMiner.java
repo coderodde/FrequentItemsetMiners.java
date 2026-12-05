@@ -4,7 +4,8 @@ package io.github.coderodde.data.mining.frequentitemsets;
  *
  */
 public sealed interface FrequentItemsetMiner<I> 
-        permits AprioriFrequentItemsetMiner {
+        permits AprioriFrequentItemsetMiner,
+                FPGrowthFrequentItemsetMiner {
 
     /**
      * Mines and returns the frequent itemsets using the {@code minimumSupport}

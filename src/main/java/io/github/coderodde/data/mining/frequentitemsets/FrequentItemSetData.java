@@ -2,7 +2,6 @@ package io.github.coderodde.data.mining.frequentitemsets;
 
 import java.util.Collections;
 import java.util.Map;
-import java.util.Set;
 
 /**
  *
@@ -51,7 +50,7 @@ public final class FrequentItemSetData<I> {
         return transactionCount;
     }
     
-    public double getSupport(Set<I> itemset) {
+    public double getSupport(ItemSet<I> itemset) {
         return 1.0 * supportCountMap.get(itemset) / transactionCount;
     }
     
@@ -59,8 +58,12 @@ public final class FrequentItemSetData<I> {
     public String toString() {
         StringBuilder sb = new StringBuilder();
         
-        sb.append("Transactions: ")
+        sb.append("Database size: ")
           .append(transactionCount)
+          .append('\n');
+        
+        sb.append("Frequent itemsets: ")
+          .append(itemsets.size())
           .append('\n');
         
         sb.append("Minimum support: ")
@@ -69,8 +72,10 @@ public final class FrequentItemSetData<I> {
         
         for (ItemSet<I> itemset : itemsets) {
             sb.append(itemset)
-              .append(", support count:")
+              .append(", support count: ")
               .append(supportCountMap.get(itemset))
+              .append(", support: ")
+              .append(getSupport(itemset))
               .append('\n');
         }
         
