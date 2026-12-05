@@ -48,7 +48,7 @@ public final class Benchmark {
         if (doPrint) {
             System.out.println("Apriori in " + duration + " ms.");
             System.out.println("Apriori data: ");
-            printItemsets(data1.getItemSetList());
+            printItemsets(data1);
 //            System.out.println(
 //                convertItemSetListToStrings(
 //                    data1.getItemSetList()));
@@ -66,7 +66,7 @@ public final class Benchmark {
             System.out.println("===");
             System.out.println("FP growth in " + duration + " ms.");
             System.out.println("FP grows data: ");
-            printItemsets(data2.getItemSetList());
+            printItemsets(data2);
 //            System.out.println(
 //                convertItemSetListToStrings(
 //                    data2.getItemSetList()));
@@ -76,8 +76,8 @@ public final class Benchmark {
         }
     }
     
-    private static <I extends Comparable<? super I>> String[] 
-        convertItemSetListToStrings(ItemSetList<I> itemsetList) {
+    private static <I extends Comparable<? super I>> List<List<I>> 
+        convertItemSetListToLists(ItemSetList<I> itemsetList) {
         
         List<List<I>> main = new ArrayList<>(itemsetList.size());
         
@@ -101,30 +101,24 @@ public final class Benchmark {
             return Integer.compare(a.size(), b.size());
         });
         
-        String sourceString = main.toString();
-        
-        sourceString = sourceString.substring(1, sourceString.length() - 1);
-        
-        String[] tokens = sourceString.split(", ");
-        
-        for (int i = 0; i < tokens.length; ++i) {
-            tokens[i] = tokens[i].replace('[', '{').replace('}', '}');
-        }
-        
-        return tokens;
+        return main;
     }
         
     private static <I extends Comparable<? super I>> 
-        void printItemsets(ItemSetList<I> itemsetList) {
+        void printItemsets(FrequentItemSetData<I> data) {
         
-        String[] itemsetStrings = convertItemSetListToStrings(itemsetList);
+        List<List<I>> main = convertItemSetListToLists(data.getItemSetList());
         
-        int maxLength = Integer.toString(itemsetStrings.length).length();
+        int maxLength = Integer.toString(main.size()).length();
         
-        String format = "%" + maxLength + "d: %s";
+        String fmt = "%" + maxLength + "d: %s";
         
-        for (int i = 0; i < itemsetStrings.length; ++i) {
-            System.out.println(format.formatted(i + 1, itemsetStrings[i]));
+        for (int i = 0; i < main.size(); ++i) {
+            String s = String.format(fmt, i + 1, main.get(i));
+            
+            s = s.replace('[', '{').replace(']', '}');
+            
+            System.out.println(s);
         }
     }
 }
