@@ -8,7 +8,6 @@ import io.github.coderodde.data.mining.frequentitemsets.ItemSetList;
 import io.github.coderodde.data.mining.frequentitemsets.MinimumSupport;
 import static io.github.coderodde.data.mining.frequentitemsets.Misc.createRandomDatabase;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 /**
@@ -20,7 +19,7 @@ public final class Benchmark {
     
     private static final MinimumSupport MINIMUM_SUPPORT = 
                      new MinimumSupport(0.03);
-    
+
     private Benchmark() {}
     
     public static void main(String[] args) {
@@ -69,50 +68,106 @@ public final class Benchmark {
             System.out.println("Algorithms agree: " + (data1.equals(data2)));
         }
     }
-    
-    private static <I extends Comparable<? super I>> List<List<I>> 
-        convertItemSetListToLists(ItemSetList<I> itemsetList) {
         
-        List<List<I>> main = new ArrayList<>(itemsetList.size());
+    private static void printItemsets(FrequentItemSetData<Integer> data) {
         
-        for (ItemSet<I> itemset : itemsetList) {
-            List<I> list = new ArrayList<>(itemset);
-            Collections.sort(list);
-            main.add(list);
+        List<OutputLine> outputLines = 
+            new ArrayList<>(data.getItemSetList().size());
+        
+        loadOutputLines(outputLines, data);
+        
+        int maximumLineNumberStringLength = 
+            Integer.toString(outputLines.size()).length();
+        
+        int maximumItemSetStringLength = 
+            getMaximumItemSetStringLength(outputLines);
+        
+        int maximumSupportCountStringLength = 
+            getMaximumSupportCountStringLength(outputLines, data);
+        
+        int maximumSupportStringLength = 
+            getMaximumSupportStringLength(outputLines, data);
+        
+        String fmt = "%"
+                   + maximumLineNumberStringLength
+                   + "d: %"
+                   + maximumItemSetStringLength
+                   + "s"
+                   + " support count: %"
+                   + maximumSupportCountStringLength
+                   + "d, support: %"
+                   + maximumSupportStringLength
+                   + "f";
+        
+        for (int i = 0; i < outputLines.size(); ++i) {
+            OutputLine ol = outputLines.get(i);
+            
+            System.out.println(fmt.formatted((i + 1),
+                                             ol.itemset(),
+                                             ol.supportCount(),
+                                             ol.support()));
+        }
+    }
+        
+    private static void loadOutputLines(List<OutputLine> outputLines,
+                                        FrequentItemSetData<Integer> data) {
+        for (ItemSet<Integer> itemset : data.getItemSetList()) {
+            OutputLine ol = 
+                    new OutputLine(itemset,
+                                   data.getSupportCountMap().get(itemset),
+                                   data.getSupport(itemset));
+            
+            outputLines.add(ol);
         }
         
-        main.sort((a, b) -> {
-            int length = Math.min(a.size(), b.size());
-            
-            for (int i = 0; i < length; ++i) {
-                int cmp = a.get(i).compareTo(b.get(i));
-                
-                if (cmp != 0) {
-                    return cmp;
-                }
-            }
-            
-            return Integer.compare(a.size(), b.size());
+        outputLines.sort((a, b) -> {
+            return Integer.compare(b.supportCount(),
+                                   a.supportCount());
         });
-        
-        return main;
     }
         
-    private static <I extends Comparable<? super I>> 
-        void printItemsets(FrequentItemSetData<I> data) {
-        
-        List<List<I>> main = convertItemSetListToLists(data.getItemSetList());
-        
-        int maxLength = Integer.toString(main.size()).length();
-        
-        String fmt = "%" + maxLength + "d: %s";
-        
-        for (int i = 0; i < main.size(); ++i) {
-            String s = String.format(fmt, i + 1, main.get(i));
+    private static int 
+        getMaximumItemSetStringLength(List<OutputLine> outputLines) {
             
-            s = s.replace('[', '{').replace(']', '}');
-            
-            System.out.println(s);
+        int maxLength = 0;
+        
+        for (OutputLine ol : outputLines) {
+            maxLength = Math.max(maxLength, ol.itemset.toString().length());
         }
+        
+        return maxLength;
     }
+        
+    private static int 
+        getMaximumSupportCountStringLength(List<OutputLine> outputLines,
+                                           FrequentItemSetData<Integer> data) {
+            
+        int maxLength = 0;
+    
+        for (OutputLine ol : outputLines) {
+            String str = data.getSupportCountMap().get(ol.itemset).toString();
+            maxLength  = Math.max(maxLength, str.length());
+        }
+        
+        return maxLength;
+    }
+
+    private static int 
+        getMaximumSupportStringLength(List<OutputLine> outputLines,
+                                      FrequentItemSetData<Integer> data) {
+            
+        int maxLength = 0;
+    
+        for (OutputLine ol : outputLines) {
+            int length = Double.toString(data.getSupport(ol.itemset)).length();
+            maxLength  = Math.max(maxLength, 
+                                  length);
+        }
+        
+        return maxLength;
+    }
+    
+    private static final record OutputLine(ItemSet<Integer> itemset,
+                                           int supportCount,
+                                           double support) {}
 }
