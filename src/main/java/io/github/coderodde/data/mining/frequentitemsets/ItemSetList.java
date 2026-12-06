@@ -7,8 +7,10 @@ import java.util.Objects;
 
 /**
  * 
+ * @param <I>
  */
-public final class ItemSetList<I> implements Iterable<ItemSet<I>>{
+public final class ItemSetList<I extends Comparable<? super I>>
+        implements Iterable<ItemSet<I>>{
     
     private final List<ItemSet<I>> itemsets;
     

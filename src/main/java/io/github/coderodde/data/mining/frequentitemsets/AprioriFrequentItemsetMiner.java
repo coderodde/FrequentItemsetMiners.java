@@ -4,14 +4,17 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 
 /**
  *
+ * @param <I> the item type.
  */
-public final class AprioriFrequentItemsetMiner<I> 
+public final class AprioriFrequentItemsetMiner<I extends Comparable<? super I>> 
                implements FrequentItemsetMiner<I> {
 
     /**
@@ -25,143 +28,119 @@ public final class AprioriFrequentItemsetMiner<I>
         Objects.requireNonNull(minimumSupport);
         
         if (database.isEmpty()) {
-            return FrequentItemSetData.empty();
+            throw new IllegalArgumentException("The input database is empty.");
         }
         
-        // TODO: size?
+        int transactionCount    = database.size();
+        int minimumSupportCount = (int) Math.ceil(minimumSupport.value() *
+                                                  transactionCount);
+        
+        if (minimumSupportCount > 0 && (double) (minimumSupportCount - 1) 
+                                       / transactionCount >= minimumSupport.value()) {
+            minimumSupportCount--;
+        }
+        
         Map<ItemSet<I>, Integer> supportCountMap = new HashMap<>();
-        ItemSetList<I> frequentItemList = findFrequentItems(database,
-                                                            supportCountMap,
-                                                            minimumSupport);
-        Map<Integer, ItemSetList<I>> map = new HashMap<>();
-        map.put(1, frequentItemList);
         
-        int k = 1;
+        ItemSetList<I> current = findFrequentItems(database,
+                                                   supportCountMap,
+                                                   minimumSupportCount);
         
-        do {
-            ++k;
+        ItemSetList<I> result = new ItemSetList<>();
+        
+        while (!current.isEmpty()) {
+            result.addItemSetList(current);
             
-            ItemSetList<I> candidateList = generateCandidates(map.get(k - 1));
+            ItemSetList<I> candidates = generateCandidates(current);
             
-            for (ItemSet<I> transaction : database) {
-                ItemSetList<I> candidateList2 = subset(candidateList,
-                                                       transaction);
-                
-                for (ItemSet<I> itemset : candidateList2) {
-                    supportCountMap.put(
-                            itemset, 
-                            supportCountMap.getOrDefault(itemset, 0) + 1);
-                }
+            if (candidates.isEmpty()) {
+                break;
             }
             
-            map.put(k, getNextItemsets(candidateList,
-                                       supportCountMap,
-                                       minimumSupport,
-                                       database.size()));
-            
-        } while (!map.get(k).isEmpty());
+            current = countSupport(database,
+                                   candidates,
+                                   supportCountMap,
+                                   minimumSupportCount);
+        }
         
-        return new FrequentItemSetData<>(extractFrequentItemsets(map), supportCountMap, minimumSupport, database.size());
+        return new FrequentItemSetData<>(result,
+                                         supportCountMap,
+                                         minimumSupport,
+                                         transactionCount);
     }
-
+    
     private ItemSetList<I> 
-        findFrequentItems(ItemSetList<I    >       itemsets, 
-                          Map<ItemSet<I>, Integer> supportCountMap, 
-                          MinimumSupport           minimumSupport) {
-            
-        Map<I, Integer> map = new HashMap<>();
+        findFrequentItems(ItemSetList<I> database,
+                          Map<ItemSet<I>, Integer> supportCountMap,
+                          int minimumSupportCount) {
         
-        for (ItemSet<I> itemset : itemsets) {
-            for (I item : itemset) {
-                ItemSet<I> tmp = new ItemSet<>(item);
-                
-                // TODO: computeIfAbsent?
-                if (supportCountMap.containsKey(tmp)) {
-                    supportCountMap.put(tmp, supportCountMap.get(tmp) + 1);
-                } else {
-                    supportCountMap.put(tmp, 1);
-                }
-                
-                map.put(item, map.getOrDefault(item, 0) + 1);
+        Map<I, Integer> counts = new HashMap<>();
+        
+        for (ItemSet<I> transaction : database) {
+            for (I item : transaction) {
+                counts.merge(item, 1, Integer::sum);
             }
         }
         
-        ItemSetList<I> frequentItemsets = new ItemSetList<>();
+        ItemSetList<I> result = new ItemSetList<>();
         
-        for (Map.Entry<I, Integer> entry : map.entrySet()) {
-            if (1.0 * entry.getValue() / 
-                itemsets.size() >= minimumSupport.value()) {
-                
+        for (Map.Entry<I, Integer> entry : counts.entrySet()) {
+            int count = entry.getValue();
+            
+            if (count >= minimumSupportCount) {
                 ItemSet<I> itemset = new ItemSet<>(entry.getKey());
                 
-                frequentItemsets.addItemSet(itemset);
+                result.addItemSet(itemset);
+                supportCountMap.put(itemset, count);
             }
         }
         
-        return frequentItemsets;
+        return result;
     }
-
+        
     private ItemSetList<I> generateCandidates(ItemSetList<I> itemsetList) {
-        List<List<I>> list = new ArrayList<>(itemsetList.size());
+        
+        List<List<I>> lists    = new ArrayList<>(itemsetList.size());
+        Set<ItemSet<I>> lookup = new HashSet<>();
         
         for (ItemSet<I> itemset : itemsetList) {
-            List<I> l = new ArrayList<>(itemset.size());
-            itemset.forEach(l::add);
-            Collections.sort(l, ITEM_COMPARATOR);
-            list.add(l);
+            List<I> list = new ArrayList<>(itemset.size());
+            
+            itemset.forEach(list::add);
+            list.sort(null);
+            
+            lists.add(list);
+            lookup.add(itemset);
         }
         
-        int listSize = list.size();
+        lists.sort(this::compareLists);
         
-        ItemSetList<I> result = new ItemSetList<>(listSize);
+        ItemSetList<I> result = new ItemSetList<>();
         
-        for (int i = 0; i < listSize; ++i) {
-            for (int j = i + 1; j < listSize; ++j) {
-                ItemSet<I> candidate = tryMergeItemsets(list.get(i), 
-                                                        list.get(j));
+        int size = lists.size();
+        
+        for (int i = 0; i < size; ++i) {
+            List<I> first = lists.get(i);
+            
+            for (int j = i + 1; j < size; ++j) {
+                List<I> second = lists.get(j);
                 
-                if (candidate != null) {
-                    result.addItemSet(candidate);
+                if (!haveSamePrefix(first, second)) {
+                    break;
                 }
-            }
-        }
-        
-        return result;
-    }
-    
-    private ItemSet<I> tryMergeItemsets(List<I> itemset1,
-                                        List<I> itemset2) {
-        
-        int length = itemset1.size();
-        
-        for (int i = 0; i < length - 1; ++i) {
-            if (!itemset1.get(i).equals(itemset2.get(i))) {
-                return null;
-            }
-        }
-        
-        if (itemset1.getLast().equals(itemset2.getLast())) {
-            return null;
-        }
-        
-        ItemSet<I> result = new ItemSet<>(length + 1);
-        
-        for (int i = 0; i < length - 1; ++i) {
-            result.add(itemset1.get(i));
-        }
-        
-        result.add(itemset1.getLast());
-        result.add(itemset2.getLast());
-        return result;
-    }
-    
-    private ItemSetList<I> subset(ItemSetList<I> candidates, 
-                                  ItemSet<I>     transaction) {
-        
-        ItemSetList<I> result = new ItemSetList<>(candidates.size());
-        
-        for (ItemSet<I> candidate : candidates) {
-            if (transaction.containsAll(candidate)) {
+                
+                List<I> merged = new ArrayList<>(first.size() + 1);
+                
+                merged.addAll(first);
+                merged.add(second.getLast());
+                
+                if (!allSubsetsFrequent(merged, lookup)) {
+                    continue;
+                }
+                
+                ItemSet<I> candidate = new ItemSet<>(merged.size());
+                
+                merged.forEach(candidate::add);
                 result.addItemSet(candidate);
             }
         }
@@ -169,43 +148,89 @@ public final class AprioriFrequentItemsetMiner<I>
         return result;
     }
     
-    private static final Comparator ITEM_COMPARATOR = new Comparator() {
+    private boolean haveSamePrefix(List<I> first,
+                                   List<I> second) {
         
-        @Override
-        public int compare(Object o1, Object o2) {
-            return ((Comparable) o1).compareTo(o2);
-        }
-    };
-
-    private ItemSetList<I> 
-        getNextItemsets(ItemSetList<I>           candidates,
-                        Map<ItemSet<I>, Integer> supportCountMap,
-                        MinimumSupport           minimumSupport,
-                        int                      databaseSize) {
-            
-        ItemSetList<I> result = new ItemSetList<>(candidates.size());
+        int prefixLength = first.size() - 1;
         
-        for (ItemSet<I> itemset : candidates) {
-            if (supportCountMap.containsKey(itemset)) {
-                int supportCount = supportCountMap.get(itemset);
-                double support   = (double) supportCount / databaseSize;
-                
-                if (support >= minimumSupport.value()) {
-                    result.addItemSet(itemset);
-                }
+        for (int i = 0; i < prefixLength; ++i) {
+            if (!first.get(i).equals(second.get(i))) {
+                return false;
             }
         }
         
-        return result;
+        return true;
     }
+    
+    private boolean allSubsetsFrequent(List<I> candidate,
+                                       Set<ItemSet<I>> lookup) {
+        int size = candidate.size();
         
-    private ItemSetList<I> 
-        extractFrequentItemsets(Map<Integer, ItemSetList<I>> map) {
+        for (int omitted = 0; omitted < size - 2; ++omitted) {
+            ItemSet<I> subset = new ItemSet<>(size - 1);
             
+            for (int i = 0; i < size; ++i) {
+                if (i != omitted) {
+                    subset.add(candidate.get(i));
+                }
+            }
+            
+            if (!lookup.contains(subset)) {
+                return false;
+            }
+        }
+        
+        return true;
+    }
+    
+    private int compareLists(List<I> first,
+                             List<I> second) {
+        
+        int length = Math.min(first.size(), second.size());
+        
+        for (int i = 0; i < length; ++i) {
+            int cmp = first.get(i).compareTo(second.get(i));
+            
+            if (cmp != 0) {
+                return cmp;
+            }
+        }
+        
+        return Integer.compare(first.size(), second.size());
+    }
+    
+    private ItemSetList<I> 
+        countSupport(ItemSetList<I>           database,
+                     ItemSetList<I>           candidates,
+                     Map<ItemSet<I>, Integer> supportCountMap,
+                     int                      minimumSupportCount) {
+        
         ItemSetList<I> result = new ItemSetList<>();
         
-        for (ItemSetList<I> itemsetList : map.values()) {
-            result.addItemSetList(itemsetList);
+        for (ItemSet<I> candidate : candidates) {
+            int supportCount  = 0;
+            int candidateSize = candidate.size();
+            int remaining     = database.size();
+            
+            for (ItemSet<I> transaction : database) {
+                --remaining;
+                
+                if (transaction.size() >= candidateSize
+                        && transaction.containsAll(candidate)) {
+                    
+                    ++supportCount;
+                }
+                
+                if (supportCount + remaining < minimumSupportCount) {
+                    break;
+                }
+            }
+            
+            if (supportCount > 0 && supportCount >= minimumSupportCount) {
+                
+                result.addItemSet  (candidate);
+                supportCountMap.put(candidate, supportCount);
+            }
         }
         
         return result;

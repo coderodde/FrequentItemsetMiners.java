@@ -1,23 +1,21 @@
 package io.github.coderodde.data.mining.frequentitemsets;
 
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  *
+ * @param <I> 
  */
-public final class FrequentItemSetData<I> {
+public final class FrequentItemSetData<I extends Comparable<? super I>> {
     
     private final ItemSetList<I>           itemsets;
     private final Map<ItemSet<I>, Integer> supportCountMap;
     private final MinimumSupport           minimumSupport;
     private final int                      transactionCount;
-    
-    private static final FrequentItemSetData<?> EMPTY = 
-                     new FrequentItemSetData<>(new ItemSetList<>(),
-                                               Map.of(), 
-                                               new MinimumSupport(1.0), 
-                                               0);
     
     FrequentItemSetData(ItemSetList<I>           itemsets,
                         Map<ItemSet<I>, Integer> supportCountMap,
@@ -28,10 +26,6 @@ public final class FrequentItemSetData<I> {
         this.supportCountMap  = supportCountMap;
         this.minimumSupport   = minimumSupport;
         this.transactionCount = numberOfTransactions;
-    }
-    
-    public static <I> FrequentItemSetData<I> empty() {
-        return (FrequentItemSetData<I>) EMPTY;
     }
     
     public ItemSetList<I> getItemSetList() {
@@ -52,6 +46,50 @@ public final class FrequentItemSetData<I> {
     
     public double getSupport(ItemSet<I> itemset) {
         return 1.0 * supportCountMap.get(itemset) / transactionCount;
+    }
+    
+    @Override
+    public boolean equals(Object o) {
+        if (o == this) {
+            return true;
+        }
+        
+        if (!(o instanceof FrequentItemSetData<?> other)) {
+            return false;
+        }
+        
+        if (itemsets.size() != other.itemsets.size()) {
+            return false;
+        }
+        
+        List<ItemSet<I>> list1 = new ArrayList<>(itemsets.size());
+        List<ItemSet<I>> list2 = new ArrayList<>(itemsets.size());
+        
+        for (ItemSet<I> itemset : itemsets) {
+            list1.add(itemset);
+        }
+        
+        for (ItemSet<?> itemset : other.itemsets) {
+            list2.add((ItemSet<I>) itemset);
+        }
+        
+        Collections.sort(list1);
+        Collections.sort(list2);
+        
+        if (!list1.equals(list2)) {
+            return false;
+        }
+        
+        return transactionCount == other.transactionCount
+            && minimumSupport .equals(other.minimumSupport)
+            && supportCountMap.equals(other.supportCountMap);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(supportCountMap,
+                            minimumSupport,
+                            transactionCount);
     }
     
     @Override

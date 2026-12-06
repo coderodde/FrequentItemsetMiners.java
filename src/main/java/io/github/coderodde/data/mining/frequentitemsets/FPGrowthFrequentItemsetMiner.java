@@ -9,8 +9,9 @@ import java.util.Objects;
 
 /**
  *
+ * @param <I> 
  */
-public final class FPGrowthFrequentItemsetMiner<I> 
+public final class FPGrowthFrequentItemsetMiner<I extends Comparable<? super I>> 
                 implements FrequentItemsetMiner<I> {
 
     private static final int ROOT_ITEM = -1;
@@ -103,7 +104,7 @@ public final class FPGrowthFrequentItemsetMiner<I>
         Objects.requireNonNull(minimumSupport);
         
         if (database.isEmpty()) {
-            return FrequentItemSetData.empty();
+            throw new IllegalArgumentException("The input database is empty.");
         }
         
         int transactionCount = database.size();

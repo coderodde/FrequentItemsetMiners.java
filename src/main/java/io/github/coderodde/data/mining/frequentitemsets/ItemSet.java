@@ -1,15 +1,21 @@
 package io.github.coderodde.data.mining.frequentitemsets;
 
 import java.util.AbstractSet;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Set;
 
 /**
  *
+ * @param <I> 
  */
-public final class ItemSet<I> extends AbstractSet<I>
-                              implements Iterable<I> {
+public final class ItemSet<I extends Comparable<? super I>>
+        extends AbstractSet<I>
+        implements Iterable<I>,
+                   Comparable<ItemSet<I>> {
     
     private final Set<I> set;
     
@@ -62,5 +68,29 @@ public final class ItemSet<I> extends AbstractSet<I>
     
     public boolean containsAll(ItemSet<I> other) {
         return set.containsAll(other.set);
+    }
+
+    @Override
+    public int compareTo(ItemSet<I> o) {
+        List<I> list1 = new ArrayList<>(this);
+        List<I> list2 = new ArrayList<>(o);
+        
+        Collections.sort(list1);
+        Collections.sort(list2);
+        
+        int len = Math.min(size(), o.size());
+        
+        for (int i = 0; i < len; ++i) {
+            I a = list1.get(i);
+            I b = list2.get(i);
+            
+            int cmp = a.compareTo(b);
+            
+            if (cmp != 0) {
+                return cmp;
+            }
+        }
+        
+        return Integer.compare(size(), o.size());
     }
 }

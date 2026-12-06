@@ -15,4 +15,17 @@ public final record MinimumSupport(double value) {
                 "Minimum support must be in (0, 1], value given: " + value);
         }
     }
+    
+    @Override
+    public boolean equals(Object o) {
+        if (o == this) {
+            return true;
+        }
+        
+        if (!(o instanceof MinimumSupport other)) {
+            return false;
+        }
+        
+        return value == other.value();
+    }
 }

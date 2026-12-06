@@ -2,8 +2,9 @@ package io.github.coderodde.data.mining.frequentitemsets;
 
 /**
  *
+ * @param <I> 
  */
-public sealed interface FrequentItemsetMiner<I> 
+public sealed interface FrequentItemsetMiner<I extends Comparable<? super I>> 
         permits AprioriFrequentItemsetMiner,
                 FPGrowthFrequentItemsetMiner {
 

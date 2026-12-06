@@ -49,9 +49,6 @@ public final class Benchmark {
             System.out.println("Apriori in " + duration + " ms.");
             System.out.println("Apriori data: ");
             printItemsets(data1);
-//            System.out.println(
-//                convertItemSetListToStrings(
-//                    data1.getItemSetList()));
         }
         
         startTime = System.currentTimeMillis();
@@ -67,9 +64,6 @@ public final class Benchmark {
             System.out.println("FP growth in " + duration + " ms.");
             System.out.println("FP grows data: ");
             printItemsets(data2);
-//            System.out.println(
-//                convertItemSetListToStrings(
-//                    data2.getItemSetList()));
             
             System.out.println();
             System.out.println("Algorithms agree: " + (data1.equals(data2)));
