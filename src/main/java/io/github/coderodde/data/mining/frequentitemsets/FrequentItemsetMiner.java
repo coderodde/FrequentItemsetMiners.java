@@ -6,6 +6,7 @@ package io.github.coderodde.data.mining.frequentitemsets;
  */
 public sealed interface FrequentItemsetMiner<I extends Comparable<? super I>> 
         permits AprioriFrequentItemsetMiner,
+                EclatFrequentItemsetMiner,
                 FPGrowthFrequentItemsetMiner {
 
     /**

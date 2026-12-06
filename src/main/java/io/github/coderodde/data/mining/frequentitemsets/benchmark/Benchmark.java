@@ -1,6 +1,7 @@
 package io.github.coderodde.data.mining.frequentitemsets.benchmark;
 
 import io.github.coderodde.data.mining.frequentitemsets.AprioriFrequentItemsetMiner;
+import io.github.coderodde.data.mining.frequentitemsets.EclatFrequentItemsetMiner;
 import io.github.coderodde.data.mining.frequentitemsets.FPGrowthFrequentItemsetMiner;
 import io.github.coderodde.data.mining.frequentitemsets.FrequentItemSetData;
 import io.github.coderodde.data.mining.frequentitemsets.ItemSet;
@@ -53,6 +54,20 @@ public final class Benchmark {
         startTime = System.currentTimeMillis();
         
         FrequentItemSetData<Integer> data2 = 
+            new EclatFrequentItemsetMiner<Integer>().mine(DATABASE, 
+                                                          MINIMUM_SUPPORT);
+        
+        duration = System.currentTimeMillis() - startTime;
+        
+        if (doPrint) {
+            System.out.println("Eclat in " + duration + " ms.");
+            System.out.println("Eclat data: ");
+            printItemsets(data2);
+        }
+        
+        startTime = System.currentTimeMillis();
+        
+        FrequentItemSetData<Integer> data3 = 
             new FPGrowthFrequentItemsetMiner<Integer>().mine(DATABASE, 
                                                              MINIMUM_SUPPORT);
         
@@ -62,10 +77,12 @@ public final class Benchmark {
             System.out.println("===");
             System.out.println("FP growth in " + duration + " ms.");
             System.out.println("FP grows data: ");
-            printItemsets(data2);
+            printItemsets(data3);
             
             System.out.println();
-            System.out.println("Algorithms agree: " + (data1.equals(data2)));
+            System.out.println(
+                "Algorithms agree: " + 
+                    (data1.equals(data2) && data1.equals(data3)));
         }
     }
         

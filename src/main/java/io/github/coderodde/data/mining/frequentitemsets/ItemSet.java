@@ -28,6 +28,10 @@ public final class ItemSet<I extends Comparable<? super I>>
         
         add(initialValue);
     }
+    
+    public ItemSet() {
+        set = new HashSet<>();
+    }
 
     public boolean add(I item) {
         set.add(item);
