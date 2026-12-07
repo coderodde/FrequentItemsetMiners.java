@@ -44,7 +44,13 @@ public final class ItemSet<I extends Comparable<? super I>>
     
     @Override
     public String toString() {
-        return set.toString().replace('[', '{').replace(']', '}');
+        List<I> list = new ArrayList<>(set);
+        
+        Collections.sort(list);
+        
+        return list.toString()
+                   .replace('[', '{')
+                   .replace(']', '}');
     }
     
     @Override

@@ -138,8 +138,14 @@ public final class Benchmark {
         }
         
         outputLines.sort((a, b) -> {
-            return Integer.compare(b.supportCount(),
-                                   a.supportCount());
+            int cmp = Integer.compare(b.supportCount(),
+                                      a.supportCount());
+            
+            if (cmp != 0) {
+                return cmp;
+            }
+            
+            return a.itemset().compareTo(b.itemset());
         });
     }
         
