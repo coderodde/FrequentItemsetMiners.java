@@ -153,7 +153,7 @@ public final class EclatFrequentItemsetMiner<I extends Comparable<? super I>>
 
         // Accumulate all discovered frequent itemsets and their
         // exact absolute support counts.
-        ItemSetList<I> result = new ItemSetList<>();
+        ItemSetList<I> result                    = new ItemSetList<>();
         Map<ItemSet<I>, Integer> supportCountMap = new HashMap<>();
 
         // Start the depth-first traversal with an empty common

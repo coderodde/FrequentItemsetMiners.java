@@ -11,9 +11,6 @@ import static io.github.coderodde.data.mining.frequentitemsets.Misc.createRandom
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- *
- */
 public final class Benchmark {
     
     private static final ItemSetList<Integer> DATABASE = createRandomDatabase();
@@ -28,14 +25,25 @@ public final class Benchmark {
         benchmark();
     }
     
+    /**
+     * Warmups the benchmark.
+     */
     private static void warmup() {
         benchmarkImpl(false);
     }
     
+    /**
+     * Benchmarks the miners.
+     */
     private static void benchmark() {
         benchmarkImpl(true);
     }
     
+    /**
+     * Implements the benchmark.
+     * 
+     * @param doPrint set to {@code true} if need for printing the results.
+     */
     private static void benchmarkImpl(boolean doPrint) {
         long startTime = System.currentTimeMillis();
         
@@ -87,6 +95,11 @@ public final class Benchmark {
         }
     }
         
+    /**
+     * Pretty-prints the data in {@code data}.
+     * 
+     * @param data the frequent itemset data object to pretty-print.
+     */
     private static void printItemsets(FrequentItemSetData<Integer> data) {
         
         List<OutputLine> outputLines = 
@@ -127,6 +140,12 @@ public final class Benchmark {
         }
     }
         
+    /**
+     * Loads the {@code data} into the list of output line records.
+     * 
+     * @param outputLines the target output line list.
+     * @param data        the frequent itemset data.
+     */
     private static void loadOutputLines(List<OutputLine> outputLines,
                                         FrequentItemSetData<Integer> data) {
         for (ItemSet<Integer> itemset : data.getItemSetList()) {
@@ -149,7 +168,15 @@ public final class Benchmark {
             return a.itemset().compareTo(b.itemset());
         });
     }
-        
+     
+    /**
+     * Returns the maximum length of the string for itemsets in  {@code data}.
+     * 
+     * @param outputLines the list of output lines.
+     * @param data        the frequent itemset data object.
+     * 
+     * @return the maximum length of the string for itemsets in {@code data}.
+     */   
     private static int 
         getMaximumItemSetStringLength(List<OutputLine> outputLines) {
             
@@ -161,7 +188,17 @@ public final class Benchmark {
         
         return maxLength;
     }
-        
+       
+    /**
+     * Returns the maximum length of the string for support counts in 
+     * {@code data}.
+     * 
+     * @param outputLines the list of output lines.
+     * @param data        the frequent itemset data object.
+     * 
+     * @return the maximum length of the string for support counts in 
+     *         {@code data}.
+     */
     private static int 
         getMaximumSupportCountStringLength(List<OutputLine> outputLines,
                                            FrequentItemSetData<Integer> data) {
@@ -176,6 +213,16 @@ public final class Benchmark {
         return maxLength;
     }
 
+    /**
+     * Returns the maximum length of the string for support values in 
+     * {@code data}.
+     * 
+     * @param outputLines the list of output lines.
+     * @param data        the frequent itemset data object.
+     * 
+     * @return the maximum length of the string for support values in 
+     *         {@code data}.
+     */
     private static int 
         getMaximumSupportStringLength(List<OutputLine> outputLines,
                                       FrequentItemSetData<Integer> data) {
