@@ -7,8 +7,8 @@ import java.util.Random;
  */
 public final class Misc {
     
-    private static final int TRANSACTIONS              = 1000;
-    private static final int MAXIMUM_ITEMS             = 10; 
+    private static final int TRANSACTIONS              = 3000;
+    private static final int MAXIMUM_ITEMS             = 15; 
     private static final int UPPER_BOUND               = 20;
     private static final Random RANDOM                 = new Random(13L);
     private Misc() {}

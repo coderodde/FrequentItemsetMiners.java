@@ -47,8 +47,6 @@ public final class Benchmark {
         
         if (doPrint) {
             System.out.println("Apriori in " + duration + " ms.");
-            System.out.println("Apriori data: ");
-            printItemsets(data1);
         }
         
         startTime = System.currentTimeMillis();
@@ -61,8 +59,6 @@ public final class Benchmark {
         
         if (doPrint) {
             System.out.println("Eclat in " + duration + " ms.");
-            System.out.println("Eclat data: ");
-            printItemsets(data2);
         }
         
         startTime = System.currentTimeMillis();
@@ -74,15 +70,20 @@ public final class Benchmark {
         duration = System.currentTimeMillis() - startTime;
         
         if (doPrint) {
-            System.out.println("===");
             System.out.println("FP growth in " + duration + " ms.");
-            System.out.println("FP grows data: ");
-            printItemsets(data3);
+            
+            boolean eq = data1.equals(data2) && data1.equals(data3);
+            
+            if (!eq) {
+                System.err.println("Algorithms did not agree!");
+                System.exit(1);
+                return;
+            }
             
             System.out.println();
-            System.out.println(
-                "Algorithms agree: " + 
-                    (data1.equals(data2) && data1.equals(data3)));
+            System.out.println("Algorithms agree: " + eq);
+            System.out.println();
+            printItemsets(data1);
         }
     }
         
@@ -112,7 +113,7 @@ public final class Benchmark {
                    + "s"
                    + " support count: %"
                    + maximumSupportCountStringLength
-                   + "d, support: %"
+                   + "d, support: %."
                    + maximumSupportStringLength
                    + "f";
         
