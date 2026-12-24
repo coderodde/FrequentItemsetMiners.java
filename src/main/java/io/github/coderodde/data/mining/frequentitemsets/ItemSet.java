@@ -9,8 +9,9 @@ import java.util.List;
 import java.util.Set;
 
 /**
- *
- * @param <I> 
+ * Defines a set of items.
+ * 
+ * @param <I> the item data type.
  */
 public final class ItemSet<I extends Comparable<? super I>>
         extends AbstractSet<I>

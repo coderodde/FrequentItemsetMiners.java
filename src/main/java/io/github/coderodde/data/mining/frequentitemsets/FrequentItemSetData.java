@@ -7,8 +7,9 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- *
- * @param <I> 
+ * Represents the frequent itemset mining results.
+ * 
+ * @param <I> the item data type.
  */
 public final class FrequentItemSetData<I extends Comparable<? super I>> {
     

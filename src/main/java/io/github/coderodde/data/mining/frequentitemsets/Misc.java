@@ -3,7 +3,7 @@ package io.github.coderodde.data.mining.frequentitemsets;
 import java.util.Random;
 
 /**
- *
+ * Miscellaneous facilities.
  */
 public final class Misc {
     

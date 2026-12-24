@@ -1,8 +1,9 @@
 package io.github.coderodde.data.mining.frequentitemsets;
 
 /**
- *
- * @param <I> 
+ * Defines the common API for the frequent itemset mining algorithms.
+ * 
+ * @param <I> the item data type.
  */
 public sealed interface FrequentItemsetMiner<I extends Comparable<? super I>> 
         permits AprioriFrequentItemsetMiner,

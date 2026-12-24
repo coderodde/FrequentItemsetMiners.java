@@ -6,8 +6,9 @@ import java.util.List;
 import java.util.Objects;
 
 /**
+ * Defines the list of transactions/item sets.
  * 
- * @param <I>
+ * @param <I> the item data type.
  */
 public final class ItemSetList<I extends Comparable<? super I>>
         implements Iterable<ItemSet<I>>{
